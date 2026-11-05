@@ -18,9 +18,9 @@ coverage.txt
 
 # Node and Vite build outputs
 node_modules/
-dist/
 web/dist/
 web/node_modules/
+!internal/server/dist/
 
 # OS metadata
 .DS_Store

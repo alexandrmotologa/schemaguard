@@ -165,6 +165,7 @@ export interface DryRunResult {
 export interface DiffResponse {
   diff: SchemaDiff;
   forward_sql: string;
+  safe_sql: string;
   rollback_sql: string;
   source_schema: DatabaseSchema;
   target_schema: DatabaseSchema;

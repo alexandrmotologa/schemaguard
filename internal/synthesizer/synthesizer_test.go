@@ -66,4 +66,16 @@ func TestForwardAndRollbackSynthesis(t *testing.T) {
 	if !strings.Contains(rollbackSQL, "ALTER TABLE users ALTER COLUMN age TYPE integer USING age::integer;") {
 		t.Errorf("rollback SQL missing revert to integer")
 	}
+
+	// Test Safe Rewrite Mode
+	optsSafe := DefaultOptions(model.DialectPostgres)
+	optsSafe.SafeRewrite = true
+	safeSQL := GenerateForwardSQL(d, optsSafe)
+
+	if !strings.Contains(safeSQL, "ZERO-DOWNTIME EXPAND & CONTRACT") {
+		t.Errorf("safe rewrite SQL missing EXPAND & CONTRACT comment")
+	}
+	if !strings.Contains(safeSQL, "ALTER TABLE users ADD COLUMN age_v2 bigint;") {
+		t.Errorf("safe rewrite SQL missing age_v2 temporary column")
+	}
 }

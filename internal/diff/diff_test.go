@@ -89,3 +89,40 @@ func TestDiffAndSafetyClassification(t *testing.T) {
 		t.Errorf("missing expected changes: dropTable=%v, dropCol=%v, alterType=%v", foundDropTable, foundDropCol, foundAlterType)
 	}
 }
+
+func TestAuditMissingFKIndex(t *testing.T) {
+	source := model.NewDatabaseSchema(model.DialectPostgres, "src")
+	target := model.NewDatabaseSchema(model.DialectPostgres, "tgt")
+
+	parent := model.NewTable("parents")
+	parent.AddColumn(&model.Column{Name: "id", DataType: "integer", IsNullable: false})
+	parent.PrimaryKey = &model.PrimaryKey{Name: "parents_pkey", Columns: []string{"id"}}
+	target.AddTable(parent)
+
+	child := model.NewTable("children")
+	child.AddColumn(&model.Column{Name: "id", DataType: "integer", IsNullable: false})
+	child.AddColumn(&model.Column{Name: "parent_id", DataType: "integer", IsNullable: false})
+	child.PrimaryKey = &model.PrimaryKey{Name: "children_pkey", Columns: []string{"id"}}
+	child.ForeignKeys["fk_child_parent"] = &model.ForeignKey{
+		Name:           "fk_child_parent",
+		Columns:        []string{"parent_id"},
+		ForeignTable:   "parents",
+		ForeignColumns: []string{"id"},
+	}
+	target.AddTable(child)
+
+	d := Compare(source, target)
+	foundMissingFK := false
+	for _, c := range d.Changes {
+		if c.Action == ActionMissingFKIndex && c.ConstraintName == "fk_child_parent" {
+			foundMissingFK = true
+			if c.Severity != SeverityWarning {
+				t.Errorf("expected SeverityWarning, got %s", c.Severity)
+			}
+		}
+	}
+
+	if !foundMissingFK {
+		t.Errorf("expected missing FK index warning for fk_child_parent, but was not flagged")
+	}
+}

@@ -196,6 +196,38 @@ CREATE TABLE customer_notes (
 CREATE INDEX CONCURRENTLY idx_customers_tier ON customers(tier);
 `,
 		},
+		{
+			ID:          "drizzle-sync",
+			Title:       "Drizzle ORM Drift (PostgreSQL vs schema.ts)",
+			Description: "Compares live PostgreSQL database against modern TypeScript Drizzle ORM schema definitions.",
+			SourceType:  "sql",
+			TargetType:  "drizzle",
+			SourceDDL: `
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    name TEXT
+);
+`,
+			TargetDDL: `
+import { pgTable, serial, text, varchar, timestamp, boolean } from 'drizzle-orm/pg-core';
+
+export const users = pgTable('users', {
+  id: serial('id').primaryKey(),
+  email: varchar('email', { length: 255 }).notNull(),
+  name: text('name'),
+  isActive: boolean('is_active').default(true),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const auditLogs = pgTable('audit_logs', {
+  id: serial('id').primaryKey(),
+  userId: serial('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  action: text('action').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+`,
+		},
 	}
 }
 
@@ -207,6 +239,8 @@ func LoadScenarioSchemas(scenario DemoScenario) (*model.DatabaseSchema, *model.D
 
 	if scenario.SourceType == "prisma" {
 		source, err = parser.ParsePrisma(scenario.SourceDDL)
+	} else if scenario.SourceType == "drizzle" {
+		source, err = parser.ParseDrizzle(scenario.SourceDDL)
 	} else {
 		source, err = parser.ParseSQLDDL(scenario.SourceDDL, model.DialectPostgres)
 	}
@@ -217,6 +251,8 @@ func LoadScenarioSchemas(scenario DemoScenario) (*model.DatabaseSchema, *model.D
 
 	if scenario.TargetType == "prisma" {
 		target, err = parser.ParsePrisma(scenario.TargetDDL)
+	} else if scenario.TargetType == "drizzle" {
+		target, err = parser.ParseDrizzle(scenario.TargetDDL)
 	} else {
 		target, err = parser.ParseSQLDDL(scenario.TargetDDL, model.DialectPostgres)
 	}

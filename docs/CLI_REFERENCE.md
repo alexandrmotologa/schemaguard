@@ -17,9 +17,10 @@ schemaguard [command] [flags]
 | `diff` | Compute structural difference between two schema sources. |
 | `check` | Audit schema differences for safety violations and exit non-zero on failure. |
 | `rollback` | Generate an inverted rollback SQL script from a schema diff. |
+| `snapshot` | Dump normalized schema structure to a portable JSON baseline file. |
 | `dry-run` | Simulate migration execution on a target database using transaction rollback. |
 | `serve` | Start the local web studio and HTTP REST API. |
-| `parse` | Parse a declarative SQL or Prisma file and print the normalized schema model. |
+| `parse` | Parse a declarative SQL, Prisma, Drizzle, or snapshot file. |
 | `version` | Print SchemaGuard version and build details. |
 
 ---
@@ -34,9 +35,10 @@ schemaguard diff --from <source> --to <target> [flags]
 
 ### Flags
 
-- `--from <string>`: Source connection string or file path (required).
+- `--from <string>`: Source connection string or file path (`.sql`, `.prisma`, `.ts`, `.json`) (required).
 - `--to <string>`: Target connection string or file path (required).
-- `--format <table|json|sql>`: Output format (default: `table`).
+- `--format <table|json|sql|markdown>`: Output format (default: `table`).
+- `--safe-rewrite`: Rewrite table-locking DDL into zero-downtime expand-and-contract templates.
 - `--dialect <postgres|mysql>`: Dialect to assume when parsing SQL files (default: auto-detected).
 
 ### Examples
@@ -70,7 +72,33 @@ schemaguard check --from <source> --to <target> [flags]
 - `--to <string>`: Target connection string or file path.
 - `--fail-on-destructive`: Exit with code 1 if any `CRITICAL` risk is detected (`DROP TABLE`, `DROP COLUMN`).
 - `--fail-on-high-lock`: Exit with code 1 if any `HIGH_LOCK` risk is detected (table-locking rewrites).
-- `--format <text|json>`: Output format (default: `text`).
+- `--config <path>`: Path to `.schemaguard.yaml` policy configuration file.
+- `--format <text|json|sarif>`: Output format (default: `text`). Use `sarif` for GitHub Code Scanning tab integration.
+
+---
+
+## 3. `schemaguard snapshot`
+
+Exports a normalized database schema definition to a standalone JSON snapshot file with cryptographic checksums.
+
+```bash
+schemaguard snapshot --from <source> --output <filename.json> [flags]
+```
+
+### Flags
+
+- `--from <string>`: Source connection string or declarative file (`.sql`, `.prisma`, `.ts`).
+- `--output, -o <path>`: Destination path for JSON snapshot file (default: `stdout`).
+- `--dialect <postgres|mysql>`: Dialect to assume when parsing SQL files (default: auto-detected).
+
+### Example
+
+```bash
+# Capture production baseline without storing credentials in repository
+schemaguard snapshot \
+  --from "postgres://postgres:secret@prod-db:5432/app" \
+  --output ./baselines/prod_latest.json
+```
 
 ### GitHub Actions Integration Example
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Key, Link as LinkIcon, Database } from 'lucide-react';
+import { Key, Link as LinkIcon, Database, Search } from 'lucide-react';
 import type { DatabaseSchema, SchemaDiff } from '../types/schema';
 
 interface ErdVisualizerProps {
@@ -14,6 +14,7 @@ export const ErdVisualizer: React.FC<ErdVisualizerProps> = ({
   targetSchema,
 }) => {
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Union of all tables
   const allTables = {
@@ -55,16 +56,31 @@ export const ErdVisualizer: React.FC<ErdVisualizerProps> = ({
     }
   }
 
+  const filteredTableNames = tableNames.filter((n) =>
+    n.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="space-y-4">
-      {/* Top status bar */}
-      <div className="flex items-center justify-between bg-slate-900 border border-slate-800 p-3 rounded-xl text-xs">
+      {/* Top status bar & search */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-3 rounded-xl text-xs">
         <div className="flex items-center gap-3">
           <Database className="w-4 h-4 text-indigo-400" />
           <span className="font-semibold text-slate-200">
-            Entity Relationship Diagram ({tableNames.length} entities, {relations.length} relations)
+            Interactive ERD ({tableNames.length} tables, {relations.length} relations)
           </span>
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Filter diagram..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="bg-slate-950 border border-slate-700 rounded-md pl-8 pr-3 py-1 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 w-36 sm:w-48"
+            />
+          </div>
         </div>
+
         <div className="flex items-center gap-4 text-[11px]">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Added
@@ -81,9 +97,37 @@ export const ErdVisualizer: React.FC<ErdVisualizerProps> = ({
         </div>
       </div>
 
+      {/* Relations Summary Pill List */}
+      {relations.length > 0 && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          {relations.map((rel) => {
+            const isHighlighted =
+              selectedTable === rel.fromTable || selectedTable === rel.toTable;
+            return (
+              <button
+                key={rel.id}
+                onClick={() =>
+                  setSelectedTable(selectedTable === rel.fromTable ? null : rel.fromTable)
+                }
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono transition flex items-center gap-1.5 cursor-pointer ${
+                  isHighlighted
+                    ? 'bg-indigo-600/30 border-indigo-400 text-indigo-200 shadow'
+                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                <LinkIcon className="w-3 h-3 text-indigo-400" />
+                <span>
+                  {rel.fromTable}.{rel.fromCol} → {rel.toTable}.{rel.toCol}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* ERD Canvas Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 bg-slate-950/60 rounded-xl border border-slate-800/80 min-h-[400px]">
-        {tableNames.map((name) => {
+        {filteredTableNames.map((name) => {
           const sTable = sourceSchema?.tables?.[name];
           const tTable = targetSchema?.tables?.[name];
           const activeTable = tTable || sTable!;
@@ -92,6 +136,17 @@ export const ErdVisualizer: React.FC<ErdVisualizerProps> = ({
           const isAdded = !sTable && !!tTable;
           const isDropped = !tTable && !!sTable;
           const isModified = changes.length > 0 && !isAdded && !isDropped;
+
+          const isConnected =
+            selectedTable !== null &&
+            (name === selectedTable ||
+              relations.some(
+                (r) =>
+                  (r.fromTable === selectedTable && r.toTable === name) ||
+                  (r.toTable === selectedTable && r.fromTable === name)
+              ));
+
+          const isDimmed = selectedTable !== null && !isConnected;
 
           const borderClass = isAdded
             ? 'border-emerald-500/60 shadow-md shadow-emerald-500/10 ring-1 ring-emerald-500/30'
@@ -116,7 +171,13 @@ export const ErdVisualizer: React.FC<ErdVisualizerProps> = ({
               key={name}
               onClick={() => setSelectedTable(isSelected ? null : name)}
               className={`bg-slate-900 border rounded-xl overflow-hidden cursor-pointer transition-all duration-200 ${borderClass} ${
-                isSelected ? 'scale-[1.02] ring-2 ring-indigo-500' : 'hover:border-slate-700'
+                isSelected
+                  ? 'scale-[1.02] ring-2 ring-indigo-500 shadow-xl'
+                  : isConnected
+                  ? 'ring-1 ring-indigo-400'
+                  : isDimmed
+                  ? 'opacity-40'
+                  : 'hover:border-slate-700'
               }`}
             >
               {/* Header */}

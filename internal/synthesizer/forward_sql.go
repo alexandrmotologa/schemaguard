@@ -13,13 +13,23 @@ func GenerateForwardSQL(d *diff.SchemaDiff, opts Options) string {
 	statements := make([]string, 0, len(d.Changes))
 
 	for _, c := range d.Changes {
-		stmt := synthesizeForwardStatement(c, opts.Dialect)
+		var stmt string
+		if opts.SafeRewrite {
+			stmt = SynthesizeSafeRewrite(c, opts.Dialect)
+		} else {
+			stmt = synthesizeForwardStatement(c, opts.Dialect)
+		}
 		if stmt != "" {
 			statements = append(statements, stmt)
 		}
 	}
 
-	return WrapWithSafetyGuards(statements, "SchemaGuard Forward Migration Script", opts)
+	title := "SchemaGuard Forward Migration Script"
+	if opts.SafeRewrite {
+		title = "SchemaGuard Zero-Downtime Safe Migration Script (Expand & Contract)"
+	}
+
+	return WrapWithSafetyGuards(statements, title, opts)
 }
 
 func synthesizeForwardStatement(c *diff.SchemaChange, dialect model.Dialect) string {

@@ -1,22 +1,29 @@
 import React, { useState } from 'react';
 import Editor from '@monaco-editor/react';
-import { Copy, Download, Check, Play, ShieldAlert, ArrowLeftRight } from 'lucide-react';
+import { Copy, Download, Check, Play, ShieldAlert, ArrowLeftRight, Sparkles } from 'lucide-react';
 
 interface SqlPreviewDrawerProps {
   forwardSQL: string;
+  safeSQL?: string;
   rollbackSQL: string;
   onOpenDryRun: () => void;
 }
 
 export const SqlPreviewDrawer: React.FC<SqlPreviewDrawerProps> = ({
   forwardSQL,
+  safeSQL,
   rollbackSQL,
   onOpenDryRun,
 }) => {
-  const [activeTab, setActiveTab] = useState<'forward' | 'rollback'>('forward');
+  const [activeTab, setActiveTab] = useState<'forward' | 'safe' | 'rollback'>('safe');
   const [copied, setCopied] = useState<boolean>(false);
 
-  const currentSQL = activeTab === 'forward' ? forwardSQL : rollbackSQL;
+  let currentSQL = forwardSQL;
+  if (activeTab === 'safe') {
+    currentSQL = safeSQL || forwardSQL;
+  } else if (activeTab === 'rollback') {
+    currentSQL = rollbackSQL;
+  }
 
   const handleCopy = () => {
     navigator.clipboard.writeText(currentSQL);
@@ -25,7 +32,10 @@ export const SqlPreviewDrawer: React.FC<SqlPreviewDrawerProps> = ({
   };
 
   const handleDownload = () => {
-    const filename = activeTab === 'forward' ? 'migration_forward.sql' : 'migration_rollback.sql';
+    let filename = 'migration_forward.sql';
+    if (activeTab === 'safe') filename = 'migration_safe_rewrite.sql';
+    else if (activeTab === 'rollback') filename = 'migration_rollback.sql';
+
     const blob = new Blob([currentSQL], { type: 'text/sql' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -36,11 +46,23 @@ export const SqlPreviewDrawer: React.FC<SqlPreviewDrawerProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col h-[560px]">
+    <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col h-[580px]">
       {/* Editor Header Bar */}
       <div className="bg-slate-950 px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
         {/* Tab Buttons */}
         <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+          <button
+            onClick={() => setActiveTab('safe')}
+            className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'safe'
+                ? 'bg-emerald-600 text-white shadow'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Sparkles className="w-3 h-3" />
+            Zero-Downtime Safe DDL
+          </button>
+
           <button
             onClick={() => setActiveTab('forward')}
             className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer flex items-center gap-1.5 ${
@@ -49,8 +71,9 @@ export const SqlPreviewDrawer: React.FC<SqlPreviewDrawerProps> = ({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Forward Migration SQL
+            Raw Direct DDL
           </button>
+
           <button
             onClick={() => setActiveTab('rollback')}
             className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer flex items-center gap-1.5 ${
@@ -92,7 +115,17 @@ export const SqlPreviewDrawer: React.FC<SqlPreviewDrawerProps> = ({
         </div>
       </div>
 
-      {/* Warning banner if rollback tab is selected */}
+      {/* Info notice bar based on active tab */}
+      {activeTab === 'safe' && (
+        <div className="bg-emerald-950/40 border-b border-emerald-500/20 px-4 py-2 text-xs text-emerald-300 flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>
+            Zero-Downtime Safe Mode active: Table rewrites are expanded into non-blocking 3-phase migrations (Expand & Contract),
+            NOT NULL constraints use NOT VALID, and indexes are created concurrently.
+          </span>
+        </div>
+      )}
+
       {activeTab === 'rollback' && (
         <div className="bg-amber-950/40 border-b border-amber-500/20 px-4 py-2 text-xs text-amber-300 flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />

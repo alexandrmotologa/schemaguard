@@ -13,6 +13,7 @@ type Options struct {
 	LockTimeout        string // e.g. "2s"
 	StatementTimeout   string // e.g. "60s"
 	IncludeTransaction bool   // wraps in BEGIN ... COMMIT
+	SafeRewrite        bool   // rewrites locking operations to zero-downtime recipes
 }
 
 // DefaultOptions returns standard safe defaults.

@@ -76,6 +76,14 @@ This guide describes each safety rule implemented in SchemaGuard, the risks asso
 - **Remediation**:
   - Confirm the integrity rule has been migrated to the application layer or superseded by an updated constraint.
 
+#### Rule: MISSING_FK_INDEX
+- **Risk**: Creating a foreign key constraint without a corresponding index on the child referencing columns causes sequential scans on the child table whenever rows in the parent table are deleted or their primary keys updated. This takes aggressive table locks and causes severe latency spikes under high write concurrency.
+- **Remediation**:
+  - Create a supporting index concurrently on the child table foreign key column(s):
+    ```sql
+    CREATE INDEX CONCURRENTLY idx_child_parent_id ON child_table (parent_id);
+    ```
+
 ---
 
 ## 4. SAFE: Zero-Downtime Operations

@@ -8,11 +8,15 @@ SchemaGuard inspects live databases, raw SQL DDL files, and Prisma schema defini
 
 ## Capabilities
 
-- **Live and Declarative Diffing**: Compare live databases (PostgreSQL, MySQL), raw SQL DDL files, and Prisma schema definitions.
+- **Live and Declarative Diffing**: Compare live databases (PostgreSQL, MySQL), raw SQL DDL files, Prisma schemas (`schema.prisma`), and Drizzle ORM definitions (`schema.ts`).
 - **Destructive Operation Detection**: Flags operations that destroy data, including `DROP TABLE` and `DROP COLUMN`.
 - **Locking Hazard Analysis**: Identifies DDL statements that acquire `ACCESS EXCLUSIVE` table locks or require full table rewrites, such as type alterations or adding non-null columns without defaults.
+- **Missing Foreign Key Index Auditing**: Automatically catches foreign key constraints lacking supporting indexes on child tables, preventing table locks during parent updates and deletes.
+- **Zero-Downtime Safe Rewriter**: Transforms locking statements into zero-downtime 3-phase Expand & Contract migration patterns (`--safe-rewrite`).
 - **Paired Forward and Rollback Generation**: Produces the forward migration SQL alongside the inverted rollback SQL script with statement and lock timeouts.
 - **Dry-Run Simulation**: Runs migrations inside an isolated transaction (`BEGIN ... ROLLBACK`) on the target database to verify syntax, constraints, and execution time without persisting changes.
+- **Schema Snapshots**: Dumps normalized schemas to versioned JSON baseline files (`schemaguard snapshot`) for offline drift audits without live credentials.
+- **Policy Engine & CI/CD Reports**: Configurable rules via `.schemaguard.yaml`, with native GitHub PR Markdown summaries (`--format=markdown`) and standard SARIF 2.1.0 output (`--format=sarif`) for GitHub Code Scanning.
 - **Web Studio & CLI**: Includes an embedded React 19 web interface with visual schema diffs, entity-relationship diagrams, Monaco SQL editors, and a CLI designed for CI/CD gating.
 
 ---
@@ -62,20 +66,42 @@ schemaguard diff \
   --to "./schema.sql"
 ```
 
-### 4. CI/CD Drift and Safety Gate
+### 4. Zero-Downtime Safe Migration Generation
 
-Add SchemaGuard to your CI pipeline to fail builds when destructive changes are detected:
+Rewrite table-locking operations into expand-and-contract patterns:
 
 ```bash
-schemaguard check \
-  --from "./migrations/baseline.sql" \
-  --to "./schema.prisma" \
-  --fail-on-destructive
+schemaguard diff \
+  --from "./schema_v1.sql" \
+  --to "./schema_v2.sql" \
+  --safe-rewrite \
+  --format sql
 ```
 
-Exit code is `1` if unapproved destructive changes are found, and `0` when the diff is safe or empty.
+### 5. Snapshot Baseline Schema for Offline Audits
 
-### 5. Generate Rollback SQL Script
+Export schema to a portable JSON snapshot:
+
+```bash
+schemaguard snapshot --from "postgres://user:pass@prod:5432/app" -o baseline.json
+
+# Audit local changes against production baseline without credentials:
+schemaguard diff --from baseline.json --to "./src/db/schema.ts"
+```
+
+### 6. CI/CD Drift Gate & SARIF Security Scanning
+
+Run SchemaGuard in GitHub Actions to block breaking migrations and upload findings to GitHub Security:
+
+```bash
+# Markdown report for PR comments:
+schemaguard diff --from baseline.sql --to "./schema.prisma" --format markdown > pr_comment.md
+
+# SARIF output for GitHub Code Scanning:
+schemaguard check --from baseline.sql --to "./schema.prisma" --format sarif > results.sarif
+```
+
+### 7. Generate Rollback SQL Script
 
 ```bash
 schemaguard rollback \
@@ -84,7 +110,7 @@ schemaguard rollback \
   --output ./migrations/v2_rollback.sql
 ```
 
-### 6. Perform a Transactional Dry Run
+### 8. Perform a Transactional Dry Run
 
 Test that a migration runs cleanly against the target database without committing:
 

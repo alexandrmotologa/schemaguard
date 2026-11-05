@@ -83,6 +83,9 @@ func Compare(source, target *model.DatabaseSchema) *SchemaDiff {
 		}
 	}
 
+	// 3. Audit missing foreign key indexes on target tables
+	auditMissingFKIndexes(target, diff)
+
 	// Sort changes deterministically
 	SortChanges(diff.Changes)
 
@@ -415,6 +418,50 @@ func diffChecks(tableName string, sChecks, tChecks map[string]*model.CheckConstr
 	}
 }
 
+func auditMissingFKIndexes(target *model.DatabaseSchema, diff *SchemaDiff) {
+	for _, tableName := range target.SortedTableNames() {
+		table := target.GetTable(tableName)
+		if table == nil {
+			continue
+		}
+		for fkName, fk := range table.ForeignKeys {
+			if len(fk.Columns) == 0 {
+				continue
+			}
+			leadingCol := strings.ToLower(fk.Columns[0])
+			hasIndex := false
+
+			// Check normal indexes
+			for _, idx := range table.Indexes {
+				if len(idx.Columns) > 0 && strings.ToLower(idx.Columns[0]) == leadingCol {
+					hasIndex = true
+					break
+				}
+			}
+
+			// Check primary key
+			if !hasIndex && table.PrimaryKey != nil && len(table.PrimaryKey.Columns) > 0 {
+				if strings.ToLower(table.PrimaryKey.Columns[0]) == leadingCol {
+					hasIndex = true
+				}
+			}
+
+			if !hasIndex {
+				diff.Changes = append(diff.Changes, &SchemaChange{
+					ID:             GenerateID(ActionMissingFKIndex, tableName, fkName),
+					Action:         ActionMissingFKIndex,
+					TableName:      tableName,
+					ConstraintName: fkName,
+					Severity:       SeverityWarning,
+					Description:    fmt.Sprintf("Foreign key %q on %q (%s) has no supporting index", fkName, tableName, strings.Join(fk.Columns, ", ")),
+					HazardReason:   fmt.Sprintf("Without an index on %q (%s), updating or deleting rows in referenced table %q will perform a sequential scan on %q, holding table locks.", tableName, strings.Join(fk.Columns, ", "), fk.ForeignTable, tableName),
+					Remediation:    fmt.Sprintf("Add a supporting index: CREATE INDEX CONCURRENTLY idx_%s_%s ON %s (%s);", tableName, strings.Join(fk.Columns, "_"), tableName, strings.Join(fk.Columns, ", ")),
+				})
+			}
+		}
+	}
+}
+
 // SortChanges sorts changes deterministically in logical order.
 func SortChanges(changes []*SchemaChange) {
 	orderMap := map[ChangeAction]int{
@@ -432,6 +479,7 @@ func SortChanges(changes []*SchemaChange) {
 		ActionAddForeignKey:  54,
 		ActionAddCheck:       56,
 		ActionAddIndex:       60,
+		ActionMissingFKIndex: 65,
 		ActionDropIndex:      70,
 		ActionDropCheck:      72,
 		ActionDropForeignKey: 74,

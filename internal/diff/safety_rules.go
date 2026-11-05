@@ -107,6 +107,9 @@ func classifyChange(c *SchemaChange, dialect model.Dialect) {
 		c.HazardReason = fmt.Sprintf("Dropping enum type %q will fail if any table column still depends on it.", c.EnumName)
 		c.Remediation = "Confirm no columns reference this enum type before dropping."
 
+	case ActionMissingFKIndex:
+		c.Severity = SeverityWarning
+
 	default:
 		c.Severity = SeveritySafe
 		c.HazardReason = "Routine schema modification."

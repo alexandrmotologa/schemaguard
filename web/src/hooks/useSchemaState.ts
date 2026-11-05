@@ -7,9 +7,9 @@ export function useSchemaState() {
   const [inputMode, setInputMode] = useState<'demo' | 'custom'>('demo');
 
   // Custom inputs
-  const [sourceKind, setSourceKind] = useState<'sql' | 'prisma' | 'live'>('sql');
+  const [sourceKind, setSourceKind] = useState<'sql' | 'prisma' | 'drizzle' | 'live'>('sql');
   const [sourceValue, setSourceValue] = useState<string>('');
-  const [targetKind, setTargetKind] = useState<'sql' | 'prisma' | 'live'>('sql');
+  const [targetKind, setTargetKind] = useState<'sql' | 'prisma' | 'drizzle' | 'live'>('sql');
   const [targetValue, setTargetValue] = useState<string>('');
   const [dialect, setDialect] = useState<Dialect>('postgres');
 

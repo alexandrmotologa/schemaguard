@@ -122,6 +122,7 @@ export const App: React.FC = () => {
             setDialect={setDialect}
             onRunDiff={handleRunCustomDiff}
             isLoading={isLoading}
+            targetSchema={diffData?.target_schema}
           />
         </div>
 

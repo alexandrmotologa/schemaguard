@@ -218,3 +218,51 @@ schemaguard/
 - [x] Subtask 12.2: Test CLI commands locally with sample SQL DDL and Prisma schemas.
 - [x] Subtask 12.3: Verify web studio build and API functionality.
 - [x] Subtask 12.4: Ensure 100% functional operation with zero placeholders or mocks.
+
+---
+
+## 4. Phase 6 & 7: Advanced Production Engineering Extensions
+
+### Task 13: Zero-Downtime Safe SQL Rewriter (Expand & Contract Generator)
+- [x] Subtask 13.1: Implement `internal/synthesizer/safe_rewrite.go` to rewrite locking operations:
+  - `ALTER_COLUMN_TYPE` -> 3-step expand-and-contract recipe (add new column, batched backfill template, drop old column & rename).
+  - `SET_NOT_NULL` -> `CHECK (...) NOT VALID` + `VALIDATE CONSTRAINT` without table lock.
+  - `ADD_INDEX` -> `CREATE INDEX CONCURRENTLY` in PostgreSQL.
+- [x] Subtask 13.2: Add `--safe-rewrite` flag to CLI `diff` and `rollback` commands.
+- [x] Subtask 13.3: Add "Zero-Downtime Safe Mode" toggle in Web Studio `SqlPreviewDrawer.tsx`.
+- [x] Subtask 13.4: Unit test safe rewrite SQL generation.
+
+### Task 14: Missing Foreign Key Indexes Performance Auditor
+- [x] Subtask 14.1: Implement foreign key index auditor in `internal/diff/safety_rules.go`:
+  - Detect foreign keys lacking a leading index on the child table.
+  - Flag `MISSING_FK_INDEX` warning to prevent table-locking cascading delete sequential scans.
+  - Generate concurrent index creation remediation statement.
+- [x] Subtask 14.2: Unit test foreign key index detection.
+
+### Task 15: Drizzle ORM Schema Parser (`schema.ts`)
+- [x] Subtask 15.1: Implement `internal/parser/drizzle.go` to parse TypeScript `schema.ts`:
+  - `pgTable`, `mysqlTable`, column helpers (`serial`, `text`, `varchar`, `integer`, `timestamp`, `boolean`, `numeric`).
+  - `.primaryKey()`, `.notNull()`, `.unique()`, `.default()`, `.defaultNow()`, `.references()`.
+- [x] Subtask 15.2: Register Drizzle demo scenario in `internal/server/demo_data.go`.
+- [x] Subtask 15.3: Unit test Drizzle schema parser in `internal/parser/drizzle_test.go`.
+
+### Task 16: Policy Configuration File (`.schemaguard.yaml`)
+- [x] Subtask 16.1: Implement `internal/policy/config.go` to load `.schemaguard.yaml`:
+  - Policy rules for `drop_table`, `drop_column`, `alter_column_type`, `require_fk_indexes`, `allow_patterns`.
+  - Override CLI gating thresholds based on team policies.
+- [x] Subtask 16.2: Add `--config` flag to `schemaguard check`.
+- [x] Subtask 16.3: Unit test policy configuration validation.
+
+### Task 17: SARIF 2.1.0 & GitHub PR Markdown Reporter
+- [x] Subtask 17.1: Implement `internal/report/markdown.go` to generate rich GitHub PR summaries with tables, severity badges, and collapsible SQL blocks.
+- [x] Subtask 17.2: Implement `internal/report/sarif.go` to output standard SARIF 2.1.0 for GitHub Security Code Scanning integration.
+- [x] Subtask 17.3: Wire `--format=markdown` and `--format=sarif` into CLI `check` and `diff`.
+
+### Task 18: Schema Snapshot & Baseline Engine (`schemaguard snapshot`)
+- [x] Subtask 18.1: Implement `internal/snapshot/snapshot.go` to dump normalized `DatabaseSchema` to compact JSON with checksums and metadata.
+- [x] Subtask 18.2: Add CLI command `schemaguard snapshot --from <source> --output baseline.json`.
+- [x] Subtask 18.3: Support comparing baseline JSON files directly in `diff`, `check`, and Web Studio.
+
+### Task 19: Interactive Visual ERD Enhancements
+- [x] Subtask 19.1: Upgrade `web/src/components/ErdVisualizer.tsx` with dynamic SVG connection paths between foreign keys and primary keys.
+- [x] Subtask 19.2: Add interactive table selection, relation highlighting, and search filtering.

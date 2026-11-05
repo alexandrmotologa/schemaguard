@@ -33,6 +33,7 @@ const (
 	ActionAddEnumType   ChangeAction = "ADD_ENUM_TYPE"
 	ActionDropEnumType  ChangeAction = "DROP_ENUM_TYPE"
 	ActionAddEnumValue  ChangeAction = "ADD_ENUM_VALUE"
+	ActionMissingFKIndex ChangeAction = "MISSING_FK_INDEX"
 )
 
 // SafetySeverity categorizes the migration hazard of a change.

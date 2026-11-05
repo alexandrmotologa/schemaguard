@@ -29,6 +29,7 @@ type DiffRequest struct {
 type DiffResponse struct {
 	Diff         *diff.SchemaDiff      `json:"diff"`
 	ForwardSQL   string                `json:"forward_sql"`
+	SafeSQL      string                `json:"safe_sql"`
 	RollbackSQL  string                `json:"rollback_sql"`
 	SourceSchema *model.DatabaseSchema `json:"source_schema"`
 	TargetSchema *model.DatabaseSchema `json:"target_schema"`
@@ -114,9 +115,14 @@ func handleDiff(w http.ResponseWriter, r *http.Request) {
 	forwardSQL := synthesizer.GenerateForwardSQL(d, opts)
 	rollbackSQL := synthesizer.GenerateRollbackSQL(d, opts)
 
+	optsSafe := synthesizer.DefaultOptions(dialect)
+	optsSafe.SafeRewrite = true
+	safeSQL := synthesizer.GenerateForwardSQL(d, optsSafe)
+
 	resp := DiffResponse{
 		Diff:         d,
 		ForwardSQL:   forwardSQL,
+		SafeSQL:      safeSQL,
 		RollbackSQL:  rollbackSQL,
 		SourceSchema: source,
 		TargetSchema: target,
@@ -203,6 +209,14 @@ func resolveSchema(ctx context.Context, kind, value string, dialect model.Dialec
 
 	case "prisma":
 		s, err := parser.ParsePrisma(value)
+		if err != nil {
+			return nil, err
+		}
+		s.Name = label
+		return s, nil
+
+	case "drizzle":
+		s, err := parser.ParseDrizzle(value)
 		if err != nil {
 			return nil, err
 		}
