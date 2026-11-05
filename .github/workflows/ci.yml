@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-build:
+    name: Test and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Frontend Dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Build Web Studio
+        working-directory: web
+        run: npm run build
+
+      - name: Sync Static Assets for Embed
+        run: cp -r web/dist internal/server/dist
+
+      - name: Run Go Tests
+        run: go test -v -race ./...
+
+      - name: Build SchemaGuard Binary
+        run: go build -v -o bin/schemaguard ./cmd/schemaguard
+
+      - name: Verify CLI Version & Diff Engine
+        run: |
+          ./bin/schemaguard version
+          ./bin/schemaguard diff --from ecommerce-drift --to ecommerce-drift
+          ./bin/schemaguard rollback --from ecommerce-drift --to ecommerce-drift -o /tmp/rollback.sql
+          head -n 25 /tmp/rollback.sql
