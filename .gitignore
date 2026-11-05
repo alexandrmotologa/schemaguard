@@ -1,0 +1,35 @@
+# Binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test and coverage artifacts
+*.out
+*.test
+coverage.txt
+
+# Environment and sensitive files
+.env
+.env.local
+*.local
+
+# Node and Vite build outputs
+node_modules/
+dist/
+web/dist/
+web/node_modules/
+internal/server/dist/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
