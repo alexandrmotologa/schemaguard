@@ -54,7 +54,7 @@ export const DryRunModal: React.FC<DryRunModalProps> = ({
             <label className="text-xs font-semibold text-slate-300">
               Target Database Connection URL (PostgreSQL)
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 value={connStr}
@@ -65,7 +65,7 @@ export const DryRunModal: React.FC<DryRunModalProps> = ({
               <button
                 onClick={onExecute}
                 disabled={isLoading}
-                className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-lg shadow-emerald-600/20"
+                className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 shadow-lg shadow-emerald-600/20"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 {isLoading ? 'Simulating...' : 'Run Simulation'}

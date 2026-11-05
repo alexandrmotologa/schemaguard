@@ -1,8 +1,77 @@
-# SchemaGuard
+<p align="center">
+  <img src="docs/images/logo.png?raw=true" alt="SchemaGuard Logo" width="130" style="border-radius: 24px;" />
+</p>
 
-Declarative database schema drift auditor and automated zero-loss rollback generator for PostgreSQL and MySQL.
+<h1 align="center">SchemaGuard</h1>
 
-SchemaGuard inspects live databases, raw SQL DDL files, and Prisma schema definitions. It computes structural diffs between environments, flags destructive data loss statements and table-locking DDL operations, and generates paired forward migration and reverse rollback SQL scripts with safety timeouts.
+<p align="center">
+  <a href="https://github.com/alexandrmotologa/schemaguard/actions"><img src="https://img.shields.io/github/actions/workflow/status/alexandrmotologa/schemaguard/ci.yml?branch=main&style=flat-square&label=CI" alt="Build Status" /></a>
+  <img src="https://img.shields.io/badge/Go-1.23+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.23+" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Tailwind-CSS%20v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/SARIF-2.1.0-blue?style=flat-square" alt="SARIF 2.1.0" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT" /></a>
+</p>
+
+<p align="center">
+  Declarative database schema drift auditor, zero-downtime safe migration rewriter, and automated rollback generator for PostgreSQL and MySQL.
+</p>
+
+<p align="center">
+  <img src="docs/images/schemaguard_demo.gif?raw=true" alt="SchemaGuard Interactive Demo" width="100%" style="border-radius: 12px; border: 1px solid #1e293b;" />
+</p>
+
+---
+
+## Overview
+
+SchemaGuard inspects live databases, raw SQL DDL files, Prisma schemas, and Drizzle ORM definitions. It computes structural diffs between environments, flags destructive data loss statements and table-locking DDL operations, and generates paired forward migration and reverse rollback SQL scripts with safety timeouts.
+
+---
+
+## Visual Tour
+
+### 1. Schema Diff & Drift Detection
+Inspect added, modified, and dropped tables with side-by-side type and constraint comparisons.
+
+<p align="center">
+  <img src="docs/images/schemaguard_overview.png?raw=true" alt="SchemaGuard Diff Overview" width="100%" style="border-radius: 10px; border: 1px solid #1e293b;" />
+</p>
+
+### 2. Safety Audit & Remediation Recipes
+Classifies risks into CRITICAL data loss, HIGH_LOCK hazards, and missing foreign key indexes, providing concrete zero-downtime recipes.
+
+<p align="center">
+  <img src="docs/images/schemaguard_safety_audit.png?raw=true" alt="SchemaGuard Safety Audit" width="100%" style="border-radius: 10px; border: 1px solid #1e293b;" />
+</p>
+
+### 3. Interactive Visual ERD
+Explore entity relationships, foreign key dependencies, and drift states across schemas with real-time table filtering.
+
+<p align="center">
+  <img src="docs/images/schemaguard_erd.png?raw=true" alt="SchemaGuard Visual ERD" width="100%" style="border-radius: 10px; border: 1px solid #1e293b;" />
+</p>
+
+### 4. Zero-Downtime Safe DDL Synthesizer (Monaco Editor)
+Rewrites locking `ALTER COLUMN TYPE` operations into 3-phase Expand and Contract patterns with copy and download utilities.
+
+<p align="center">
+  <img src="docs/images/schemaguard_sql.png?raw=true" alt="SchemaGuard SQL Synthesizer" width="100%" style="border-radius: 10px; border: 1px solid #1e293b;" />
+</p>
+
+### 5. Transactional Dry-Run Sandbox & Mobile Adaptation
+Execute migrations inside an isolated transaction with statement timing benchmarking and guaranteed rollback. Fully responsive on mobile viewports.
+
+<table>
+  <tr>
+    <td width="70%" valign="top">
+      <img src="docs/images/schemaguard_dryrun.png?raw=true" alt="Transactional Dry-Run Sandbox" style="border-radius: 10px; border: 1px solid #1e293b;" />
+    </td>
+    <td width="30%" valign="top">
+      <img src="docs/images/schemaguard_mobile.png?raw=true" alt="SchemaGuard Mobile Viewport" style="border-radius: 10px; border: 1px solid #1e293b;" />
+    </td>
+  </tr>
+</table>
 
 ---
 

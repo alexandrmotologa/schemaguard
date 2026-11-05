@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="squircle-clip">
+      <rect x="24" y="24" width="976" height="976" rx="220" />
+    </clipPath>
+
+    <!-- Vibrant Electric Cyan Energy -->
+    <linearGradient id="horn-glow-left" x1="0%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="70%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <linearGradient id="horn-glow-right" x1="100%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#0369a1"/>
+      <stop offset="60%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+
+    <linearGradient id="eye-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#00f5ff"/>
+    </linearGradient>
+
+    <!-- Volumetric Obsidian Armor Shading -->
+    <linearGradient id="armor-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+
+    <linearGradient id="armor-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+    <linearGradient id="armor-deep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+
+    <filter id="subtle-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.14" />
+    </filter>
+  </defs>
+
+  <!-- Luxury White Squircle Container -->
+  <rect x="24" y="24" width="976" height="976" rx="220" fill="#ffffff" stroke="#e2e8f0" stroke-width="6" />
+
+  <g clip-path="url(#squircle-clip)">
+    <g transform="translate(512, 512)" filter="url(#subtle-shadow)">
+      <!-- Hexagonal Architectural Gateway -->
+      <polygon points="
+        0,-390
+        338,-195
+        338,195
+        0,390
+        -338,195
+        -338,-195
+      " fill="none" stroke="#0f172a" stroke-width="36" stroke-linejoin="round" />
+
+      <polygon points="
+        0,-355
+        307,-177
+        307,177
+        0,355
+        -307,177
+        -307,-177
+      " fill="none" stroke="#00f5ff" stroke-width="4" opacity="0.45" stroke-dasharray="16, 12" />
+
+      <!-- Corner Hex Accents -->
+      <circle cx="0" cy="-390" r="8" fill="#00f5ff" />
+      <circle cx="338" cy="-195" r="8" fill="#00f5ff" />
+      <circle cx="338" cy="195" r="8" fill="#00f5ff" />
+      <circle cx="0" cy="390" r="8" fill="#00f5ff" />
+      <circle cx="-338" cy="195" r="8" fill="#00f5ff" />
+      <circle cx="-338" cy="-195" r="8" fill="#00f5ff" />
+
+      <!-- ========================================== -->
+      <!-- 100% WATERTIGHT SOLID SILHOUETTE BASE      -->
+      <!-- ========================================== -->
+      <path d="
+        M 0,-340
+        L 32,-190 L 70,-180 L 150,-240 L 220,-220 L 190,-120
+        L 270,-110 L 290,20 L 260,160 L 220,270 L 110,340
+        L 0,350
+        L -110,340 L -220,270 L -260,160 L -290,20 L -270,-110
+        L -190,-120 L -220,-220 L -150,-240 L -70,-180 L -32,-190
+        Z
+      " fill="#090d16" />
+
+      <!-- ========================================== -->
+      <!-- MASSIVE CERVICAL ARMOR COLLAR (BACKGROUND) -->
+      <!-- ========================================== -->
+      <!-- Left Outer Flange Plates -->
+      <polygon points="-270,-110 -290,20 -200,0 -180,-100" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+      <polygon points="-290,20 -260,160 -170,110 -200,0" fill="#0f172a" stroke="#090d16" stroke-width="2" />
+      <polygon points="-260,160 -220,270 -130,220 -170,110" fill="#090d16" stroke="#090d16" stroke-width="2" />
+
+      <!-- Right Outer Flange Plates (Reflecting Key Light) -->
+      <polygon points="270,-110 290,20 200,0 180,-100" fill="#334155" stroke="#090d16" stroke-width="2" />
+      <polygon points="290,20 260,160 170,110 200,0" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+      <polygon points="260,160 220,270 130,220 170,110" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+
+      <!-- Lower Neck Armor Clavicle -->
+      <polygon points="-220,270 -110,340 0,350 -50,260 -130,220" fill="#0f172a" stroke="#090d16" stroke-width="2" />
+      <polygon points="220,270 110,340 0,350 50,260 130,220" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+      <polygon points="-50,260 0,350 50,260 0,240" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+
+      <!-- ========================================== -->
+      <!-- RHINO SENTINEL EARS (ALERT WEDGE FORM)     -->
+      <!-- ========================================== -->
+      <!-- Left Ear -->
+      <polygon points="-150,-240 -220,-220 -190,-120 -125,-165" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+      <polygon points="-195,-205 -160,-215 -145,-155 -185,-140" fill="#00f5ff" opacity="0.3" />
+
+      <!-- Right Ear -->
+      <polygon points="150,-240 220,-220 190,-120 125,-165" fill="#475569" stroke="#090d16" stroke-width="2" />
+      <polygon points="195,-205 160,-215 145,-155 185,-140" fill="#00f5ff" opacity="0.45" />
+
+      <!-- ========================================== -->
+      <!-- CRANIAL BROW & TEMPLE SHIELDS              -->
+      <!-- ========================================== -->
+      <!-- Upper Brow Band -->
+      <polygon points="0,-175 125,-165 145,-90 0,-115" fill="#475569" stroke="#090d16" stroke-width="2" />
+      <polygon points="0,-175 -125,-165 -145,-90 0,-115" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+
+      <!-- Temple Facets -->
+      <polygon points="-145,-90 -190,-120 -200,0 -140,0" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+      <polygon points="145,-90 190,-120 200,0 140,0" fill="#475569" stroke="#090d16" stroke-width="2" />
+
+      <!-- Mid Cheek Armor Plates -->
+      <polygon points="-140,0 -200,0 -170,110 -115,100" fill="#0f172a" stroke="#090d16" stroke-width="2" />
+      <polygon points="140,0 200,0 170,110 115,100" fill="#334155" stroke="#090d16" stroke-width="2" />
+
+      <!-- ========================================== -->
+      <!-- ALMOND CYAN OPTICS (SLANTED PREDATOR SIGHT)-->
+      <!-- ========================================== -->
+      <!-- Left Eye -->
+      <polygon points="-140,-50 -85,-45 -100,-25 -145,-32" fill="#020617" stroke="#00f5ff" stroke-width="1.5" />
+      <polygon points="-132,-45 -93,-42 -104,-28 -137,-34" fill="url(#eye-glow)" />
+      <circle cx="-113" cy="-37" r="3.5" fill="#ffffff" />
+
+      <!-- Right Eye -->
+      <polygon points="140,-50 85,-45 100,-25 145,-32" fill="#020617" stroke="#00f5ff" stroke-width="1.5" />
+      <polygon points="132,-45 93,-42 104,-28 137,-34" fill="url(#eye-glow)" />
+      <circle cx="113" cy="-37" r="3.5" fill="#ffffff" />
+
+      <!-- ========================================== -->
+      <!-- BROAD RHINOCEROS MUZZLE & JAW              -->
+      <!-- ========================================== -->
+      <!-- Snout Bridge Flanks -->
+      <polygon points="0,-115 70,-100 65,30 0,20" fill="#334155" stroke="#090d16" stroke-width="2" />
+      <polygon points="0,-115 -70,-100 -65,30 0,20" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+
+      <!-- Massive Hex Muzzle Pads -->
+      <polygon points="0,20 65,30 90,110 0,130" fill="#475569" stroke="#090d16" stroke-width="2" />
+      <polygon points="0,20 -65,30 -90,110 0,130" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+
+      <polygon points="65,30 115,100 90,110" fill="#334155" stroke="#090d16" stroke-width="1.5" />
+      <polygon points="-65,30 -115,100 -90,110" fill="#0f172a" stroke="#090d16" stroke-width="1.5" />
+
+      <!-- Lower Prehensile Lip & Chin Armor -->
+      <polygon points="0,130 90,110 60,195 0,210" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+      <polygon points="0,130 -90,110 -60,195 0,210" fill="#090d16" stroke="#090d16" stroke-width="2" />
+      <polygon points="-60,195 0,210 60,195 0,240" fill="#0f172a" stroke="#090d16" stroke-width="2" />
+
+      <!-- ========================================== -->
+      <!-- SECONDARY FOREHEAD HORN                    -->
+      <!-- ========================================== -->
+      <polygon points="0,-190 22,-120 0,-115" fill="url(#horn-glow-right)" stroke="#00f5ff" stroke-width="1.5" stroke-linejoin="round" />
+      <polygon points="0,-190 -22,-120 0,-115" fill="url(#horn-glow-left)" stroke="#00f5ff" stroke-width="1.5" stroke-linejoin="round" />
+
+      <!-- ========================================== -->
+      <!-- PRIMARY RHINOCEROS NASAL HORN (FOREGROUND) -->
+      <!-- ========================================== -->
+      <!-- Massive Forward Blade Horn curving proudly upward -->
+      <polygon points="0,-340 38,-130 0,10" fill="url(#horn-glow-right)" stroke="#00f5ff" stroke-width="2.5" stroke-linejoin="round" />
+      <polygon points="0,-340 -38,-130 0,10" fill="url(#horn-glow-left)" stroke="#00f5ff" stroke-width="2.5" stroke-linejoin="round" />
+
+      <!-- Luminous Central Ridge Spine -->
+      <line x1="0" y1="-340" x2="0" y2="10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+
+      <!-- Energy Ring / Circuit Node Accents -->
+      <circle cx="0" cy="240" r="6" fill="#00f5ff" />
+      <circle cx="-170" cy="110" r="4" fill="#00f5ff" opacity="0.8" />
+      <circle cx="170" cy="110" r="4" fill="#00f5ff" opacity="0.8" />
+      <circle cx="-125" cy="-165" r="3.5" fill="#00f5ff" opacity="0.6" />
+      <circle cx="125" cy="-165" r="3.5" fill="#00f5ff" opacity="0.6" />
+
+    </g>
+  </g>
+</svg>

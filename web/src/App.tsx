@@ -140,7 +140,7 @@ export const App: React.FC = () => {
         {/* View Tabs */}
         {diff && (
           <div className="space-y-4">
-            <div className="flex border-b border-slate-800 gap-2">
+            <div className="flex border-b border-slate-800 gap-2 overflow-x-auto pb-1 scrollbar-thin">
               <button
                 onClick={() => setActiveTab('diff')}
                 className={`flex items-center gap-2 pb-3 px-3 text-xs font-semibold border-b-2 transition cursor-pointer ${
