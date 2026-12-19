@@ -124,7 +124,7 @@ schemaguard/
 
 ### Task 1: Repository Setup, Documentation, and Project Scaffold
 - [x] Subtask 1.1: Initialize Git repository, `.gitignore`, and MIT `LICENSE`.
-- [x] Subtask 1.2: Register `schemaguard` in `mtlg-site` and `mtlglabs-space` portfolio projects (Phase 1).
+- [x] Subtask 1.2: Register `schemaguard` in portfolio catalog.
 - [x] Subtask 1.3: Create GitHub public repository `alexandrmotologa/schemaguard` with About description and 12 targeted topics.
 - [x] Subtask 1.4: Write humanized `README.md`, `docs/ARCHITECTURE.md`, `docs/SAFETY_RULES.md`, and `docs/CLI_REFERENCE.md`.
 - [x] Subtask 1.5: Initialize Go module `github.com/alexandrmotologa/schemaguard` and install `pgx/v5`, `go-sql-driver/mysql`, and utility packages.
